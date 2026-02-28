@@ -12,14 +12,15 @@ set(LIVOX_SDK_PATCH_VERSION "2")
 set(LIVOX_SDK_VERSION_STRING "${LIVOX_SDK_MAJOR_VERSION}.${LIVOX_SDK_MINOR_VERSION}.${LIVOX_SDK_PATCH_VERSION}")
 
 set(LIVOX_API_HEADER
-        ../include/livox_lidar_def.h
-        ../include/livox_lidar_api.h
-        ../include/livox_lidar_cfg.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include/livox_lidar_def.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include/livox_lidar_api.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/../include/livox_lidar_cfg.h
         )
 
 set_target_properties(${SDK_LIBRARY_STATIC} #${SDK_LIBRARY_SHARED} 
         PROPERTIES
         PUBLIC_HEADER "${LIVOX_API_HEADER}"
+        POSITION_INDEPENDENT_CODE ON
         )
 
 if(WIN32)
@@ -46,7 +47,8 @@ set(LIVOX_PRIVATE_INCLUDE_DIR
         .
         )
 set(LIVOX_PUBLIC_INCLUDE_DIR 
-        ../include
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+        $<INSTALL_INTERFACE:include>
         )
 
 target_include_directories(
@@ -137,7 +139,7 @@ target_sources(${SDK_LIBRARY_SHARED}
         ${LIVOX_SOURCES}
         )
 
-install(TARGETS ${SDK_LIBRARY_STATIC} ${SDK_LIBRARY_SHARED}
+install(TARGETS ${SDK_LIBRARY_SHARED}
         PUBLIC_HEADER DESTINATION include
         ARCHIVE DESTINATION lib
         LIBRARY DESTINATION lib)

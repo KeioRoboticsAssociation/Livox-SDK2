@@ -41,9 +41,8 @@ target_compile_options(${SDK_LIBRARY_SHARED}
         PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-unknown-pragmas -Wall -Werror -Wno-c++11-long-long>
         )
 
-set(LIVOX_PRIVATE_INCLUDE_DIR 
-        ../3rdparty 
-        ../3rdparty/spdlog 
+set(LIVOX_PRIVATE_INCLUDE_DIR
+        ../3rdparty
         .
         )
 set(LIVOX_PUBLIC_INCLUDE_DIR 
@@ -111,6 +110,7 @@ set(COMMAND_HANDLER_SOURCES
         command_handler/mid360_command_handler.cpp
         command_handler/build_request.cpp
         command_handler/parse_lidar_state_info.cpp
+        command_handler/mid360s_command_handler.cpp
         )
 set(DEBUG_POINT_CLOUD_HANDLER_SOURCES
         debug_point_cloud_handler/debug_point_cloud_manager.cpp
@@ -138,6 +138,13 @@ target_sources(${SDK_LIBRARY_SHARED}
         PRIVATE
         ${LIVOX_SOURCES}
         )
+
+# Link against the system spdlog (matches what rclcpp/rcl_logging_spdlog
+# already loads at runtime) instead of relying on the bundled header-only
+# 3rdparty/spdlog v1.3.1 copy. PUBLIC so downstream consumers (e.g.
+# livox_ros_driver2) that also link spdlog end up with the same ABI.
+target_link_libraries(${SDK_LIBRARY_STATIC} PUBLIC spdlog::spdlog)
+target_link_libraries(${SDK_LIBRARY_SHARED} PUBLIC spdlog::spdlog)
 
 install(TARGETS ${SDK_LIBRARY_SHARED}
         PUBLIC_HEADER DESTINATION include

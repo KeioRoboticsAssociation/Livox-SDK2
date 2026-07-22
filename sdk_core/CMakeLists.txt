@@ -41,6 +41,14 @@ target_compile_options(${SDK_LIBRARY_SHARED}
         PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-unknown-pragmas -Wall -Werror -Wno-c++11-long-long>
         )
 
+# SDK packet structures are packed wire formats. The target platform has
+# exhibited timestamp corruption with -O3; append -O2 so it wins over global
+# Release flags, and disable strict-aliasing optimizations for buffer decoding.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(${SDK_LIBRARY_STATIC} PRIVATE -O2 -fno-strict-aliasing)
+  target_compile_options(${SDK_LIBRARY_SHARED} PRIVATE -O2 -fno-strict-aliasing)
+endif()
+
 set(LIVOX_PRIVATE_INCLUDE_DIR
         ../3rdparty
         .
